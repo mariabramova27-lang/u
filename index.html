@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мягкий нейротренажёр</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f0ff 0%, #e8f5e9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2em;
+            color: #5c6bc0;
+        }
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        .exercise-card {
+            background: #f8f9ff;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #5c6bc0;
+        }
+        .exercise-card .type {
+            color: #5c6bc0;
+            font-weight: bold;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .exercise-card .task {
+            font-size: 1.4em;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+        .timer {
+            font-size: 3em;
+            text-align: center;
+            font-weight: bold;
+            color: #5c6bc0;
+            margin: 20px 0;
+        }
+        .btn {
+            background: #5c6bc0;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin: 5px 0;
+        }
+        .btn:hover {
+            background: #3f51b5;
+            transform: scale(1.02);
+        }
+        .btn-success {
+            background: #66bb6a;
+        }
+        .btn-success:hover {
+            background: #43a047;
+        }
+        .btn-warning {
+            background: #ffa726;
+        }
+        .btn-warning:hover {
+            background: #fb8c00;
+        }
+        .btn-secondary {
+            background: #78909c;
+        }
+        .btn-secondary:hover {
+            background: #546e7a;
+        }
+        .journal {
+            background: #fafafa;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .journal h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+        .journal-entry {
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9em;
+            color: #555;
+        }
+        .journal-entry:last-child {
+            border-bottom: none;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #66bb6a, #5c6bc0);
+            border-radius: 10px;
+            transition: width 0.5s;
+            width: 0%;
+        }
+        .flex-row {
+            display: flex;
+            gap: 10px;
+        }
+        .flex-row .btn {
+            flex: 1;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 15px;
+            font-size: 0.9em;
+            color: #555;
+        }
+        .stats span {
+            font-weight: bold;
+            color: #333;
+        }
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .mode-selector .btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px;
+            font-size: 0.9em;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            .header h1 { font-size: 1.6em; }
+            .exercise-card .task { font-size: 1.2em; }
+            .timer { font-size: 2.5em; }
+            .flex-row { flex-direction: column; }
+            .mode-selector .btn { min-width: 60px; font-size: 0.8em; padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <div class="header">
+            <h1>🧠 Мягкий нейротренажёр</h1>
+            <p>Тренируй гибкость мышления каждый день!</p>
+        </div>
+
+        <div class="mode-selector">
+            <button class="btn btn-secondary" onclick="setMode('all')">🎯 Все</button>
+            <button class="btn btn-secondary" onclick="setMode('shift')">⚡ Переключения</button>
+            <button class="btn btn-secondary" onclick="setMode('neuro')">🧠 Нейро</button>
+            <button class="btn btn-secondary" onclick="setMode('meta')">📝 Метакогнитивные</button>
+        </div>
+
+        <div id="exerciseArea"></div>
+
+        <div class="stats">
+            <div>📋 Попыток: <span id="attemptCount">0</span></div>
+            <div>✅ Прогресс: <span id="progressPercent">0</span>%</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="journal" id="journal">
+            <h3>📝 Журнал попыток</h3>
+            <div id="journalEntries">
+                <div class="journal-entry">🌟 Начни тренировку — нажми «Новое упражнение»!</div>
+            </div>
+        </div>
+
+        <button class="btn" onclick="nextExercise()" style="margin-top:15px;">🎲 Новое упражнение</button>
+    </div>
+
+    <script>
+        const exercises = {
+            shift: [
+                { type: 'Счёт', task: '7 + 8 = ?', answer: '15' },
+                { type: 'Геометрия', task: 'Сколько углов у шестиугольника?', answer: '6' },
+                { type: 'Оценка', task: 'Сколько примерно человек в этом классе?', answer: 'около 25–30' },
+                { type: 'Закономерность', task: '2, 5, 8, 11, ?', answer: '14' },
+                { type: 'Логика', task: 'Что тяжелее: 1 кг ваты или 1 кг железа?', answer: 'Одинаково' },
+                { type: 'Счёт', task: '15 — 7 = ?', answer: '8' },
+                { type: 'Геометрия', task: 'Нарисуй треугольник внутри круга', answer: '—' },
+                { type: 'Оценка', task: 'Сколько секунд в 5 минутах?', answer: '300' },
+                { type: 'Закономерность', task: '1, 4, 9, 16, ?', answer: '25' },
+                { type: 'Логика', task: 'Заяц выше ежа, ёж выше мышки. Кто выше всех?', answer: 'Заяц' },
+                { type: 'Счёт', task: '9 × 7 = ?', answer: '63' },
+                { type: 'Геометрия', task: 'Сколько диагоналей у квадрата?', answer: '2' },
+                { type: 'Закономерность', task: '3, 6, 12, 24, ?', answer: '48' },
+                { type: 'Логика', task: 'Что нельзя съесть на завтрак?', answer: 'Обед и ужин' }
+            ],
+            neuro: [
+                { name: 'Перекрёстные шаги', instruction: 'Коснись левым коленом правого локтя, затем правым коленом — левого. 10 раз медленно.' },
+                { name: 'Колечко', instruction: 'Соединяй большой палец с каждым пальцем по очереди. Сначала одной рукой, затем двумя одновременно.' },
+                { name: 'Лезгинка', instruction: 'Левая рука — "класс", правая — "окей". Меняй одновременно. 10 раз.' },
+                { name: 'Кулак-ребро-ладонь', instruction: 'Кулак → ребро → ладонь. Сначала одной рукой, затем двумя одновременно.' },
+                { name: 'Точки мозга', instruction: 'Массируй углубления под ключицами 30 секунд. Дыши глубоко.' },
+                { name: 'Слон', instruction: 'Прижми ухо к плечу, рисуй рукой восьмёрку, следи глазами. Затем поменяй сторону.' },
+                { name: 'Крюки Кука', instruction: 'Сядь, скрести ноги, скрести руки, прижми язык к нёбу. Дыши 1 минуту.' }
+            ],
+            metacognitive: [
+                { name: 'Карта принятия решений', instruction: 'Заполни: попытка → что попробовал → почему не сработало → новая стратегия' },
+                { name: 'Журнал попыток', instruction: 'Сделай 5 разных попыток решить задачу. Запиши каждую.' },
+                { name: 'Что я знаю?', instruction: 'Ответь: что дано? что нужно найти? какие методы помогут?' },
+                { name: 'Разрыв аналогии', instruction: 'Напиши 3 отличия этой задачи от ранее решённых.' },
+                { name: 'Думай вслух', instruction: 'Решай задачу и проговаривай все мысли вслух.' }
+            ]
+        };
+
+        let currentMode = 'all';
+        let attemptCount = 0;
+
+        function setMode(mode) {
+            currentMode = mode;
+            nextExercise();
+        }
+
+        function getRandomExercise() {
+            let pool = [];
+            if (currentMode === 'all') {
+                pool = [...exercises.shift, ...exercises.neuro, ...exercises.metacognitive];
+            } else {
+                pool = exercises[currentMode] || [];
+            }
+            if (pool.length === 0) return null;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function renderExercise(exercise) {
+            const area = document.getElementById('exerciseArea');
+            if (!exercise) {
+                area.innerHTML = `<div class="exercise-card"><p>Выберите режим или нажмите «Новое упражнение»</p></div>`;
+                return;
+            }
+
+            if (exercise.instruction !== undefined) {
+                // Нейроупражнение или метакогнитивное
+                const isMeta = exercises.metacognitive.includes(exercise);
+                area.innerHTML = `
+                    <div class="exercise-card" style="border-left-color: ${isMeta ? '#ffa726' : '#66bb6a'};">
+                        <div class="type">${isMeta ? '📝 Метакогнитивное' : '🧠 Нейроупражнение'}</div>
+                        <h3>${exercise.name}</h3>
+                        <p style="margin:15px 0;font-size:1.1em;line-height:1.6;">${exercise.instruction}</p>
+                        <button class="btn btn-success" onclick="logAttempt('✅ Выполнил: ${exercise.name}')">
+                            ✅ Выполнил
+                        </button>
+                    </div>
+                `;
+            } else {
+                // Задача на переключение
+                area.innerHTML = `
+                    <div class="exercise-card">
+                        <div class="type">⚡ ${exercise.type}</div>
+                        <div class="task">${exercise.task}</div>
+                        <div class="timer" id="timer">⏱ 30</div>
+                        <div class="flex-row">
+                            <button class="btn" onclick="startTimer(30)">▶ Старт</button>
+                            <button class="btn btn-success" onclick="logAttempt('✅ Решил: ${exercise.task.substring(0,30)}${exercise.task.length>30?'…':''}')">
+                                ✅ Готово
+                            </button>
+                        </div>
+                        ${exercise.answer ? `<p style="color:#999;font-size:0.9em;margin-top:10px;">💡 Подсказка: ${exercise.answer}</p>` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        function nextExercise() {
+            const exercise = getRandomExercise();
+            renderExercise(exercise);
+        }
+
+        function logAttempt(text) {
+            const journal = document.getElementById('journalEntries');
+            const entry = document.createElement('div');
+            entry.className = 'journal-entry';
+            const time = new Date().toLocaleTimeString();
+            entry.textContent = `🕐 ${time} — ${text}`;
+            journal.prepend(entry);
+
+            attemptCount++;
+            document.getElementById('attemptCount').textContent = attemptCount;
+
+            const entries = journal.querySelectorAll('.journal-entry');
+            const progress = Math.min(entries.length / 20 * 100, 100);
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressPercent').textContent = Math.round(progress);
+        }
+
+        let timerInterval = null;
+
+        function startTimer(seconds) {
+            const timer = document.getElementById('timer');
+            if (!timer) return;
+            if (timerInterval) clearInterval(timerInterval);
+            let remaining = seconds;
+            timer.textContent = `⏱ ${remaining}`;
+            timerInterval = setInterval(() => {
+                remaining--;
+                timer.textContent = `⏱ ${remaining}`;
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    timer.textContent = '⏰ Время!';
+                    logAttempt('⏰ Завершил упражнение на время');
+                }
+            }, 1000);
+        }
+
+        // Запускаем первое упражнение
+        nextExercise();
+    </script>
+</body>
+</html>
